@@ -89,3 +89,15 @@ token_meta_username    u001
 </pre>
 
 ## token 생성
+<pre>
+vagrant@vault:~$ vault token create -namespace=SE/
+Key                  Value
+---                  -----
+token                s.PrFZz1DXeOEppA123dw4wvUK.3KmtI
+token_accessor       JQvjfOcOFusifSWcRoF6IW1N.3KmtI
+token_duration       768h
+token_renewable      true
+token_policies       ["default"]
+identity_policies    []
+policies             ["default"]
+</pre>
