@@ -1,4 +1,4 @@
-`
+<code>
 vagrant@vault:~$ vault namespace list
 No namespaces found
 vagrant@vault:~$ vault namespace create SE/
@@ -22,4 +22,4 @@ Keys
 CL/
 SE/
 WL/
-`
+</code>
