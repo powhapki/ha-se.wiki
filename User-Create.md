@@ -44,3 +44,9 @@ Configuration:
       Username to use for authentication.
 vagrant@vault:~$ 
 </pre>
+
+### Namespace에 사용자 추가하기
+<pre>
+vagrant@vault:~$ vault write auth/userpass/users/u001 password="welcome1!" namespace=SE
+Success! Data written to: auth/userpass/users/u001
+</pre>
