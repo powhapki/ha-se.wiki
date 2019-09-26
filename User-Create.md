@@ -50,3 +50,27 @@ vagrant@vault:~$
 vagrant@vault:~$ vault auth enable -namespace="SE/" userpass
 Success! Enabled userpass auth method at: userpass/
 </pre>
+
+### NameSpace에 사용자 추가하기
+<pre>
+vagrant@vault:~$ vault write  -namespace=SE/ auth/userpass/users/u001 password="welcome1!"
+Success! Data written to: auth/userpass/users/u001
+vagrant@vault:~$ vault login -namespace=SE/  -method=userpass username=u001
+Password (will be hidden): 
+Success! You are now authenticated. The token information displayed below
+is already stored in the token helper. You do NOT need to run "vault login"
+again. Future Vault requests will automatically use this token.
+
+Key                    Value
+---                    -----
+token                  s.CYY8BEMiSx8sTp5KYMpmnFWU.3KmtI
+token_accessor         6PbAyLpfWoqHu4vcXdIsxRTM.3KmtI
+token_duration         768h
+token_renewable        true
+token_policies         ["default"]
+identity_policies      []
+policies               ["default"]
+token_meta_username    u001
+</pre>
+
+## token 활성화
