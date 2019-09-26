@@ -1,1 +1,1 @@
-**Powered by Vault & Consul **, **Edited by [powhapki](powhapki@gmail.com) & [jsp-hashicorp](jsp@hashicorp.com)**
+**Powered by [Vault](https://www.hashicorp.com/products/vault) & [Consul](https://www.hashicorp.com/products/consul/)**, **Edited by [powhapki](powhapki@gmail.com) & [jsp-hashicorp](jsp@hashicorp.com)**
