@@ -45,8 +45,8 @@ Configuration:
 vagrant@vault:~$ 
 </pre>
 
-### Namespace에 사용자 추가하기
+### Namespace에 UserPass활성화 하기
 <pre>
-vagrant@vault:~$ vault write auth/userpass/users/u001 password="welcome1!" namespace=SE
-Success! Data written to: auth/userpass/users/u001
+vagrant@vault:~$ vault auth enable -namespace="SE/" userpass
+Success! Enabled userpass auth method at: userpass/
 </pre>
