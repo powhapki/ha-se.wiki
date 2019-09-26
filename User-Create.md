@@ -71,6 +71,21 @@ token_policies         ["default"]
 identity_policies      []
 policies               ["default"]
 token_meta_username    u001
+vagrant@vault:~$ vault login s.CYY8BEMiSx8sTp5KYMpmnFWU.3KmtI
+Success! You are now authenticated. The token information displayed below
+is already stored in the token helper. You do NOT need to run "vault login"
+again. Future Vault requests will automatically use this token.
+
+Key                    Value
+---                    -----
+token                  s.CYY8BEMiSx8sTp5KYMpmnFWU.3KmtI
+token_accessor         6PbAyLpfWoqHu4vcXdIsxRTM.3KmtI
+token_duration         767h58m59s
+token_renewable        true
+token_policies         ["default"]
+identity_policies      []
+policies               ["default"]
+token_meta_username    u001
 </pre>
 
-## token 활성화
+## token 생성
