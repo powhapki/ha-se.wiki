@@ -100,4 +100,14 @@ token_renewable      true
 token_policies       ["default"]
 identity_policies    []
 policies             ["default"]
+vagrant@vault:~$ vault token create -ns=SE/ 
+Key                  Value
+---                  -----
+token                s.6zVh9LR4K0AmzZKlWCLZCVtO.3KmtI
+token_accessor       Pul0Ri4zoRoTQDtFLdeWqgCl.3KmtI
+token_duration       768h
+token_renewable      true
+token_policies       ["default"]
+identity_policies    []
+policies             ["default"]
 </pre>
