@@ -22,4 +22,29 @@ Keys
 CL/
 SE/
 WL/
+vagrant@vault:~$ vault namespace lookup SE/
+Key     Value
+---     -----
+id      3KmtI
+path    SE/
+vagrant@vault:~$ vault namespace create -namespace=SE/ T1
+Key     Value
+---     -----
+id      el0Ts
+path    SE/T1/
+vagrant@vault:~$ vault namespace lookup -namespace=SE/ T1
+Key     Value
+---     -----
+id      el0Ts
+path    SE/T1/
+vagrant@vault:~$ vault namespace list 
+Keys
+----
+CL/
+SE/
+WL/
+vagrant@vault:~$ vault namespace list -namespace=SE
+Keys
+----
+T1/
 </pre>
