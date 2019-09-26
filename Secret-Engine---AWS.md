@@ -68,4 +68,26 @@ lease_renewable    true
 access_key         AKIA266GU7ZPD77YHQ5A
 secret_key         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
 security_token     <nil>
+vagrant@vault:~$ vault secrets tune -ns=SE -default-lease-ttl=24h -max-lease-ttl=24h aws
+Success! Tuned the secrets engine at: aws/
+vagrant@vault:~$ vault read -ns=SE aws/creds/test-role
+WARNING! The following warnings were returned from Vault:
+
+  * TTL of "768h0m0s" exceeded the effective max_ttl of "24h0m0s"; TTL value
+  is capped accordingly
+
+Key                Value
+---                -----
+lease_id           aws/creds/test-role/lnkGi5SwWm750lMzdO0GHLYe.3KmtI
+lease_duration     24h
+lease_renewable    true
+access_key         AKIA266GU7ZPHWTSDBHO
+secret_key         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
+security_token     <nil>
+</pre>
+
+## Secret Revoke
+<pre>
+vagrant@vault:~$ vault lease revoke aws/creds/test-role/lnkGi5SwWm750lMzdO0GHLYe.3KmtI
+All revocation operations queued successfully!
 </pre>
