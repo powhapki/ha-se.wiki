@@ -1,4 +1,5 @@
-# AWS Secret Engine
+# Dynamic Secrets
+- kv와 다르게 최초 접속 시 secret이 생성. 여기서는 AWS로 테스트. DB Create도 적용 가능.
 
 ***
 ## AWS Secret Engine 활성화
