@@ -54,3 +54,87 @@ training/
 * 비밀 엔진 활성화 및 관리
 * 엔티티 및 그룹 생성 및 관리
 * 토큰 관리
+
+다음 내용을 edu-admin.hcl로 저장.
+<pre>
+# Manage namespaces
+path "sys/namespaces/*" {
+   capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+}
+
+# Manage policies
+path "sys/policies/acl/*" {
+   capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+}
+
+# List policies
+path "sys/policies/acl" {
+   capabilities = ["list"]
+}
+
+# Enable and manage secrets engines
+path "sys/mounts/*" {
+   capabilities = ["create", "read", "update", "delete", "list"]
+}
+
+# List available secret engines
+path "sys/mounts" {
+  capabilities = [ "read" ]
+}
+
+# Create and manage entities and groups
+path "identity/*" {
+   capabilities = ["create", "read", "update", "delete", "list"]
+}
+
+# Manage tokens
+path "auth/token/*" {
+   capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+}
+</pre>
+
+### 팀 수준 관리자 training admin 정책 설정
+* 자식 이름 공간 만들기 및 관리
+* 정책 생성 및 관리
+* 비밀 엔진 활성화 및 관리
+
+다음 내용을 training-admin.hcl로 저장
+
+<pre>
+# Manage namespaces
+path "sys/namespaces/*" {
+   capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+}
+
+# Manage policies
+path "sys/policies/acl/*" {
+   capabilities = ["create", "read", "update", "delete", "list", "sudo"]
+}
+
+# List policies
+path "sys/policies/acl" {
+  capabilities = ["list"]
+}
+
+# Enable and manage secrets engines
+path "sys/mounts/*" {
+   capabilities = ["create", "read", "update", "delete", "list"]
+}
+
+# List available secret engines
+path "sys/mounts" {
+  capabilities = [ "read" ]
+}
+</pre>
+
+
+### 정책 배포하기
+작업 시 해당 네임스페이스에 배포될 수 있도록 주의할 것. VAULT_NAMESPACE 또는 -namespace 옵션(-ns) 사용.
+<pre>
+vagrant@vault:~$ vault policy write -ns=education edu-admin edu-admin.hcl
+Success! Uploaded policy: edu-admin
+vagrant@vault:~$ vault policy write -ns=education/training training-admin training-admin.hcl
+Success! Uploaded policy: training-admin
+</pre>
+
+## Step 3: 엔티티 및 그룹 설정
