@@ -138,3 +138,11 @@ Success! Uploaded policy: training-admin
 </pre>
 
 ## Step 3: 엔티티 및 그룹 설정
+education 네임스페이스에 "Bob Smith"라는 edu-admin 정책에 연결된 엔티티를 생성. bob이라는 알리아스를 가진 사용자를 비밀번호를 사용하도록 생성.
+기본적으로 "Bob Smith"는 education/training 네임스페이스에 대한 권한이 없으므로 "Training Admin"이라는 Group을 만들고 training-admin 정책을 연결한다. Bob을 training admin 그룹의 멤버로 추가하면 작업이 완료.
+
+<pre>
+vagrant@vault:~$ vault auth enable -ns=education userpass
+Success! Enabled userpass auth method at: userpass/
+
+</pre>
