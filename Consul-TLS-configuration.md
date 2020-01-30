@@ -1,11 +1,9 @@
 # TLS Configuration for Consul Backend
 
-
-
-
 ## Certificate Creation Process for Consul
 Just Follow the guides below.
 [Secure Agent Communication with TLS Encryption \| Consul - HashiCorp Learn](https://learn.hashicorp.com/consul/security-networking/certificates)
+
 
 1. Creating Certificates
 2. Configuring Agents
@@ -149,3 +147,59 @@ vagrant@vault:/vagrant/vault/cert$ cat /etc/vault.d/vault-config.json
 }
 ```
 
+4. Configuring the Consul UI for HTTPS
+* Step 1. Interface binding
+  ```json
+  {
+  "ui": true,
+  "client_addr": "0.0.0.0",
+  "enable_script_checks": false,
+  "disable_remote_exec": true
+  }
+  ```
+* Step 2. verify_incoming_rpc
+  ```sh
+  $ curl https://localhost:8501/ui/ -k -I
+  curl: (35) error:14094412:SSL routines:SSL3_READ_BYTES:sslv3 alert bad certificate
+  ```
+  
+  ```json
+  {
+  "verify_incoming": false,
+  "verify_incoming_rpc": true
+  }
+  ```
+  ```sh
+  $ curl https://localhost:8501/ui/ -k -I
+  HTTP/2 200
+  ...
+  ```
+  
+* Step 3. Subject Alternative Name
+  ```sh
+  $ curl https://consul.example.com:8501/ui/ \
+  --resolve 'consul.example.com:8501:127.0.0.1' \
+  --cacert consul-agent-ca.pem
+  curl: (51) SSL: no alternative certificate subject name matches target host name 'consul.example.com'
+  ...
+  ```
+  ```sh
+  $ consul tls cert create -server -additional-dnsname consul.example.com
+  ...
+  ```
+
+  ```sh
+  $ curl https://consul.example.com:8501/ui/ \
+  --resolve 'consul.example.com:8501:127.0.0.1' \
+  --cacert consul-agent-ca.pem -I
+  HTTP/2 200
+  ...
+  ```
+* Step 4. Trust the Consul CA
+```sh
+$ curl https://consul.example.com:8501/ui/ \
+  --resolve 'consul.example.com:8501:127.0.0.1'
+curl: (60) SSL certificate problem: unable to get local issuer certificate
+...
+```
+You can fix that by trusting your Consul CA (consul-agent-ca.pem) on your machine, please use Google to find out how to do that on your OS.
