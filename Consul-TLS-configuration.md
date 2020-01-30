@@ -1,7 +1,8 @@
 # TLS Configuration for Consul Backend
 
 ## Certificate Creation Process for Consul
-Just Follow the guides below.
+Just follow the guides below.
+
 [Secure Agent Communication with TLS Encryption \| Consul - HashiCorp Learn](https://learn.hashicorp.com/consul/security-networking/certificates)
 
 
