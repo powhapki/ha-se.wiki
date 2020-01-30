@@ -1,0 +1,151 @@
+# TLS Configuration for Consul Backend
+
+
+
+
+## Certificate Creation Process for Consul
+Just Follow the guides below.
+[Secure Agent Communication with TLS Encryption \| Consul - HashiCorp Learn](https://learn.hashicorp.com/consul/security-networking/certificates)
+
+1. Creating Certificates
+2. Configuring Agents
+3. Configuring the Consul CLI for HTTPS
+4. Configuring the Consul UI for HTTPS
+
+
+1. Creating Certificates
+Consul의 TLS을 설정을 위한 certificates 생성. 동일한 CA가 서명한 인증서 필요. Private CA가 필요. 해당 작업은 Consul Server 노드에서 진행할 것.
+* Step 1. CA 생성
+Consul이 설치되고 동작하는 데이터 센터를 위한 CA 생성
+  ```cli 
+  $ consul tls ca create
+  ==> Saved consul-agent-ca.pem
+  ==> Saved consul-agent-ca-key.pem
+  ```
+  CA Certificate : consul-agent-ca.pem → 모든 Consul Agent에 배포   
+  CA Key : consul-agent-ca-key.pem 
+   
+* Step 2. 개별 서버
+dc1 데이터센터의 consul 도메인을 위한 서버 인증서 생성. 개별 서버 개수만큼 실행.
+  ```cli 
+  $ consul tls cert create -server
+  ==> WARNING: Server Certificates grants authority to become a
+  server and access all state in the cluster including root keys
+  and all ACL tokens. Do not distribute them to production hosts
+  that are not server nodes. Store them as securely as CA keys.
+  ==> Using consul-agent-ca.pem and consul-agent-ca-key.pem
+  ==> Saved dc1-server-consul-0.pem
+  ==> Saved dc1-server-consul-0-key.pem
+  ```
+  연속 수행 시 인증서와 키번호가 증가.
+
+* Step 3. Client 인증서
+Consul 1.5.2부터 자동으로 인증서 배포 가능 (auto_encrypt)
+또는 수동 생성은 배포 가능 ($ consul tls cert create -client)
+
+2. Consul Agent 구성하기
+* Step 1. Consul 서버 설정하기
+```yaml
+vagrant@consul:/vagrant/vault/cert$ cat /etc/consul.d/consul.hcl
+bootstrap_expect  = 1
+bind_addr         = "10.7.0.15"
+client_addr       = "0.0.0.0"
+data_dir          = "/var/lib/consul"
+datacenter        = "DC1"
+enable_syslog     = true
+log_level         = "INFO"
+server            = true
+encrypt           = "KnqifJT6qkF0X+Zx9spnjg=="
+ui                = true
+disable_host_node_id = true
+connect = {
+    enabled = true
+        }
+verify_incoming = true
+verify_outgoing = true
+verify_server_hostname = true
+auto_encrypt = {
+    allow_tls = true
+}
+ca_file	= "/etc/ssl/consul-agent-ca.pem"
+cert_file = "/etc/ssl/dc1-server-consul-0.pem"
+key_file = "/etc/ssl/dc1-server-consul-0-key.pem"
+ports = {
+   http = -1
+   https = 8501
+}
+```
+* Step 2. Consul Client 설정
+```json
+vagrant@vault:/vagrant/vault/cert$ cat /etc/consul.d/consul.json
+{
+    "advertise_addr": "10.7.0.13",
+    "client_addr": "0.0.0.0",
+    "data_dir": "/var/lib/consul",
+    "datacenter": "DC1",
+    "enable_syslog": true,
+    "log_level": "INFO",
+    "ui_dir": "/opt/consul-ui",
+    "retry_join" : ["10.7.0.15:8301"],
+    "encrypt": "KnqifJT6qkF0X+Zx9spnjg==",
+    "connect": {
+      "enabled" : true
+    },
+    "ca_file": "/etc/ssl/consul-agent-ca.pem",
+    "cert_file": "/etc/ssl/dc1-server-consul-0.pem",
+    "key_file": "/etc/ssl/dc1-server-consul-0-key.pem",
+  "auto_encrypt": {
+    "tls": true
+  },
+  "ports": {
+    "http": -1,
+    "https": 8501
+  }
+}
+
+```
+
+3. Configuring the Consul CLI for HTTPS
+```cli
+$ consul tls cert create -cli
+==> Using consul-agent-ca.pem and consul-agent-ca-key.pem
+==> Saved dc1-cli-consul-0.pem
+==> Saved dc1-cli-consul-0-key.pem
+$ consul members -ca-file=consul-agent-ca.pem -client-cert=dc1-cli-consul-0.pem \
+  -client-key=dc1-cli-consul-0-key.pem -http-addr="https://localhost:8501"
+  Node     Address         Status  Type    Build     Protocol  DC   Segment
+```
+or
+```cli
+$ export CONSUL_HTTP_ADDR=https://localhost:8501
+$ export CONSUL_CACERT=consul-agent-ca.pem
+$ export CONSUL_CLIENT_CERT=dc1-cli-consul-0.pem
+$ export CONSUL_CLIENT_KEY=dc1-cli-consul-0-key.pem
+```
+
+## Vault Server Config with TLS Enabled Consul
+```json
+vagrant@vault:/vagrant/vault/cert$ cat /etc/vault.d/vault-config.json
+{
+  "backend": {
+    "consul": {
+      "scheme" : "https",
+      "address": "127.0.0.1:8501", # This is important
+      "path": "vaulttls/",
+      "tls_ca_file" : "/etc/ssl/consul-agent-ca.pem",
+      "tls_cert_file" : "/etc/ssl/dc1-server-consul-0.pem",
+      "tls_key_file" : "/etc/ssl/dc1-server-consul-0-key.pem"
+    }
+  },
+  "listener": {
+    "tcp":{
+      "address": "0.0.0.0:8200",
+      "tls_disable": 1
+    }
+  },
+  "ui": true,
+  "disable_mlock": true,
+  "log_level": "DEBUG"
+}
+```
+
