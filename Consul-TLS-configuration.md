@@ -11,6 +11,8 @@ Just Follow the guides below.
 4. Configuring the Consul UI for HTTPS
 
 
+***
+
 1. Creating Certificates
 Consul의 TLS을 설정을 위한 certificates 생성. 동일한 CA가 서명한 인증서 필요. Private CA가 필요. 해당 작업은 Consul Server 노드에서 진행할 것.
 * Step 1. CA 생성
